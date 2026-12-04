@@ -117,10 +117,11 @@ return function(T, H)
     check("an unresolved image is refused", nobase == nil
           and tostring(nobase_why):find("no sdk image", 1, true))
 
-    -- The console bound is what runs in production: a host address is
-    -- outside it, which is why the tests inject their own.
-    check("the console bound rejects a host heap address and accepts a console one",
-          mounts.plausible(base) == false and mounts.plausible(0x8000000) == true
+    -- The console bound is what runs in production. An out-of-range address
+    -- must be refused; 2^39 is the first value past the bound, so it is the
+    -- portable choice (a real host allocation can land below it on arm64).
+    check("the console bound rejects an out-of-range address and accepts a console one",
+          mounts.plausible(2 ^ 39) == false and mounts.plausible(0x8000000) == true
           and mounts.plausible(0x8000001) == false)
 
     -- save_commit walks through this module, so a save mount it can see is
