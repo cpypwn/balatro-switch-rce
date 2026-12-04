@@ -99,7 +99,7 @@ return function(T,H)
     -- hold across games or the wrong image can be selected.
     do
         local registry=require("launcher.offsets")
-        local seen,dupe,complete={},nil,true
+        local heads,complete={},true
         for _,p in ipairs(registry.profiles) do
             local head=p.expect and p.expect.present_head
             if not (p.id and p.game and p.identity and p.present and p.got_memcpy
@@ -107,14 +107,26 @@ return function(T,H)
                 complete=false
             end
             if head then
-                if seen[head] then dupe=head end
-                seen[head]=p.id
+                heads[head]=heads[head] or {}
+                heads[head][#heads[head]+1]=p.present
             end
         end
         check("every profile is complete and signed",complete)
-        -- Two images sharing a signature would make selection ambiguous,
-        -- and declared order would silently decide which one wins.
-        check("no two profiles share a present signature",dupe==nil,dupe)
+        -- Builds may share a present prologue when a version only relocated it
+        -- (same bytes, different offset); resolve then tells them apart by which
+        -- present offset lands main on a page boundary. That disambiguation
+        -- fails only when two shared-signature offsets are equal modulo the page
+        -- size, so that is what must never happen.
+        local ambiguous=nil
+        for head,presents in pairs(heads) do
+            for i=1,#presents do
+                for j=i+1,#presents do
+                    if (presents[i]-presents[j])%0x1000==0 then ambiguous=head end
+                end
+            end
+        end
+        check("profiles sharing a present signature differ by a non-page offset",
+              ambiguous==nil,ambiguous)
         check("all three supported titles have profiles",
               registry.by_id("balatro-1.0.1f")~=nil
               and registry.by_id("gravity-circuit-v1.0")~=nil

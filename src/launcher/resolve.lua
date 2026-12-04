@@ -76,10 +76,24 @@ local function select_profile(ffi, anchor)
 
     -- One read of the widest signature, then prefix comparisons.
     local actual = bytes.read_hex(ffi, anchor, widest / 2)
-    local tried = {}
+    -- Several builds can share a present prologue when a version only relocated
+    -- the function (same bytes, different offset). Among the profiles whose
+    -- signature matches, the running image is the one whose present offset puts
+    -- the main module on a page boundary; two such offsets can only collide if
+    -- they are equal modulo the page size, which the registry forbids.
+    local matched = {}
     for _, profile in ipairs(offsets.profiles) do
         local signature = profile.expect.present_head
-        if actual:sub(1, #signature) == signature then return profile end
+        if actual:sub(1, #signature) == signature then
+            if profile.present and (anchor - profile.present) % 0x1000 == 0 then
+                return profile
+            end
+            matched[#matched + 1] = profile
+        end
+    end
+    if matched[1] then return matched[1] end
+    local tried = {}
+    for _, profile in ipairs(offsets.profiles) do
         tried[#tried + 1] = profile.id
     end
     return nil, ("unsupported present code image %s (tried: %s)")

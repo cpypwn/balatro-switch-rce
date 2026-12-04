@@ -475,6 +475,28 @@ M.profiles = {
         },
     },
     {
+        id = "gravity-circuit-v1.1.0e",
+        game = "gravity-circuit",
+        display = "Gravity Circuit 1.1.0e",
+        versions = {},
+        identity = ".Gravity Circuit",
+        app_id = 0x01008D9019128000,
+        present = 0x239370,
+        mod0 = 0x8,
+        got_memcpy = 0x51a6e8,
+        sdk = GRAVITY_CIRCUIT_SDK,
+        signatures = {
+            thunk_ptr = {
+                "000c40f902078052080040f9040d40f90301805280001fd6",
+                "000c40f9020b8052080040f9040d40f90301805280001fd6",
+            },
+        },
+        expect = {
+            present_head = "fd7bbea9f44f01a9fd030091081700d0",
+            memcpy_head = "e80301cb090940923f0102eb22040054",
+        },
+    },
+    {
         -- The v0 base (0100E6601ACB6000) and the v1.2.0 update
         -- (0100E6601ACB6800) ship byte-identical main and sdk NSOs, so one
         -- profile covers both.
