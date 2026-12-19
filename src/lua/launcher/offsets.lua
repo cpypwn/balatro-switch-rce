@@ -511,9 +511,15 @@ M.profiles = {
         },
     },
     {
-        -- The v0 base (0100E6601ACB6000) and the v1.2.0 update
-        -- (0100E6601ACB6800) ship byte-identical main and sdk NSOs, so one
-        -- profile covers both.
+        -- The v0 base (0100E6601ACB6000), the v1.2.0 update (0100E6601ACB6800)
+        -- and the v1.2.1 cartridge all ship byte-identical main and sdk NSOs,
+        -- so one profile covers them. The v1.2.1 cartridge (title id
+        -- 0100E6601ACB6000, nacp version 1.2.1) was dumped from the console and
+        -- re-resourced: present (0x2cb800), got_memcpy (0x550c18), present_head
+        -- and the sdk memcpy (0x5947c0) all match the base, so it selects this
+        -- profile unchanged -- only romfs assets differ. The id is not a
+        -- version list (the v1.1.0 update also selects here); see
+        -- docs/ports/arco.md.
         id = "arco-v0+v1.2.0",
         game = "arco",
         display = "Arco",

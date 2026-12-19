@@ -22,11 +22,16 @@ the *pre-convergence* code.
 | v0 Base       | `0100E6601ACB6000` | `0x2cb800` | `0x550c18`   | 16.2.6; locally SHA-gated           |
 | v1.1.0 Update | `0100E6601ACB6800` | `0x2cb800` | `0x550c18`   | Same main/SDK NSO build IDs as base |
 | v1.2.0 Update | `0100E6601ACB6800` | `0x2cb800` | `0x550c18`   | 16.2.6 per porter; no local image    |
+| v1.2.1 Cart   | `0100E6601ACB6000` | `0x2cb800` | `0x550c18`   | Dumped + re-resourced identical to v0 |
 
 One profile (`arco-v0+v1.2.0`) covers the base; the locally tested v1.1.0
 update selects it by matching identity bytes, and the porter reports the
 v1.2.0 update ships byte-identical base/v1.2.0 NSOs. That update was not part
-of this local image set and has not been rerun here.
+of this local image set and has not been rerun here. The v1.2.1 cartridge
+(title id `0100E6601ACB6000`, nacp version 1.2.1) was later dumped and
+re-resourced from the console: its `present` (`0x2cb800`), `got_memcpy`
+(`0x550c18`), `present_head` and the sdk `memcpy` (`0x5947c0`) all match the
+base, so it selects this profile unchanged and only its romfs assets differ.
 
 The supplied v0 `main`/SDK flattened images match both SHA-256 pins in
 `test/test_ffi_call.py` and pass its native-call gadget gate. The supplied
