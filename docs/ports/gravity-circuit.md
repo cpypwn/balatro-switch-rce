@@ -74,6 +74,19 @@ focus-triggered rebind. The Japanese cartridge's control metadata declares a
 payload and `.Gravity Circuit` save prefix. Emulator success is not a
 hardware verification of the Japanese-edition launcher.
 
+A Western cartridge displaying **1.1.0e** (`01008D9019128000`) was dumped and
+re-resourced from the running title: its `present` (`0x239370`), the `+0x64`
+tail (`e754f7979ab60494`), `got_memcpy` (`0x51a6e8`) and every
+`GRAVITY_CIRCUIT_SDK` offset are byte-identical to the Japanese 1.0.8 cartridge
+image, **not** to the Western eShop base (which is at `0x239360` with the
+`eb54...` tail). It is the same `main`, selected and resolved by the existing
+`gravity-circuit-japan` profile, so no separate profile or resolver change is
+needed. Because selection is by code and the two mains are identical, a Western
+1.1.0e cartridge cannot be distinguished from a Japanese 1.0.8 cartridge at
+runtime, and the selected profile reports the Japanese app ID. Its control
+metadata declares the same **4 MiB / 1 MiB** save as the Japanese edition, not
+the Western eShop's 16 MiB / 16 MiB.
+
 The Japanese cartridge (v1.0.8) has since run the shared launcher on a
 Switch OLED: image identity, every native probe including the frame backend
 and raw-SVC threads, a missing module as an ordinary error, worker-hosted
